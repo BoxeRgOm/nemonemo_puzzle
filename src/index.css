@@ -1,0 +1,44 @@
+@import './styles/base.css';
+:root {
+  font-family: sans-serif;
+  color: var(--color-text-default);
+  color-scheme: light;
+  background: var(--color-bg);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#app,
+#root,
+my-element {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+@media (min-width: 481px) {
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background-color: #f3e6e2;
+  }
+
+  #app,
+  #root,
+  my-element {
+    max-width: 480px;
+    margin: 0 auto;
+    background-color: var(--color-bg);
+  }
+}

@@ -1,0 +1,55 @@
+import './Intro.css';
+
+export const DEVELOPER_NAME = 'BoxerGom';
+export const DEVELOPER_EMAIL = 'artipact@gmail.com';
+export const APP_VERSION = 'v0.0.1';
+
+type Props = {
+  best: bigint;
+  onStart: () => void;
+};
+
+const RULES = [
+  '타일을 드래그해 2×2부터 6×6까지 정사각형으로 선택해요.',
+  '선택한 영역을 드래그하면 가운데를 중심으로 돌아가요.',
+  '손을 떼었을 때 같은 색 타일이 정사각형을 이루면 사라져요.',
+  '한 번에 터트린 타일이 n개면 2ⁿ점을 얻고, 남은 시간도 늘어나요.',
+  '60초가 다 지나면 게임이 끝나요.',
+];
+
+export function Intro({ best, onStart }: Props) {
+  return (
+    <main className="intro canvas">
+      <header className="intro-head">
+        <div className="intro-title-row">
+          <h1 className="intro-title">
+            Nemo Nemo
+            <span className="intro-version">{APP_VERSION}</span>
+          </h1>
+        </div>
+        <div className="intro-dev">
+          <p className="intro-dev-name">만든이 : {DEVELOPER_NAME}</p>
+          <p className="intro-dev-email">{DEVELOPER_EMAIL}</p>
+        </div>
+      </header>
+
+      <section className="intro-rules" aria-labelledby="intro-rules-title">
+        <h2 id="intro-rules-title" className="intro-rules-title">
+          게임 방법
+        </h2>
+        <ol className="intro-rules-list">
+          {RULES.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ol>
+      </section>
+
+      <div className="intro-cta">
+        {best > 0n && <p className="intro-best">최고 점수 {best.toLocaleString('ko-KR')}점</p>}
+        <button type="button" className="nemo-btn nemo-btn-primary intro-start" onClick={onStart}>
+          게임 시작
+        </button>
+      </div>
+    </main>
+  );
+}

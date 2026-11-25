@@ -1,0 +1,475 @@
+import { Device } from '@apps-in-toss/web-framework';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
+import {
+  type Board,
+  COLS,
+  type DragRect,
+  ROWS,
+  type Square,
+  TIME_BONUS_PER_TILE_SEC,
+  TIME_LIMIT_SEC,
+  WHOLE_BOARD,
+  collapseAndRefill,
+  createBoard,
+  findMatches,
+  inSquare,
+  maxFallCells,
+  rectFromDrag,
+  rotateSquare,
+  scoreFor,
+} from '../game/logic';
+import './Game.css';
+
+type Props = {
+  best: bigint;
+  onGameOver: (score: bigint) => void;
+  onExit: () => void;
+};
+
+type Phase = 'countdown' | 'playing' | 'over';
+
+const COUNTDOWN = ['3', '2', '1', 'Start'];
+const POP_MS = 220;
+/** 타일이 한 칸 내려가는 데 걸리는 시간 — 기존 타일과 새 타일이 같은 속도로 움직인다 */
+const CELL_FALL_MS = 70;
+/** 게임 시작 때 첫 보드가 내려오는 속도 — 일반 낙하의 2배 빠르게 */
+const INITIAL_CELL_FALL_MS = CELL_FALL_MS / 2;
+/** 낙하가 끝난 뒤 다음 연쇄 판정까지 잠깐 쉬는 시간 */
+const SETTLE_MS = 60;
+
+type Drag =
+  | { mode: 'select'; r0: number; c0: number; pointerId: number }
+  | {
+      mode: 'rotate';
+      cx: number;
+      cy: number;
+      lastAngle: number;
+      total: number;
+      pointerId: number;
+    };
+
+function triggerHaptic() {
+  try {
+    Device.triggerHaptic({ type: 'success' }).catch(() => {});
+  } catch {
+    // 햅틱을 지원하지 않는 환경이면 조용히 넘어간다
+  }
+}
+
+export function Game({ best, onGameOver, onExit }: Props) {
+  const [phase, setPhase] = useState<Phase>('countdown');
+  const [countIdx, setCountIdx] = useState(0);
+  const [round, setRound] = useState(0);
+
+  const [board, setBoard] = useState<Board | null>(null);
+  const [selection, setSelection] = useState<Square | null>(null);
+  const [dragRect, setDragRect] = useState<DragRect | null>(null);
+  const [rotation, setRotation] = useState(0);
+  const [removing, setRemoving] = useState<Set<number>>(new Set());
+  const [instant, setInstant] = useState<Set<number>>(new Set());
+  const [score, setScore] = useState<bigint>(0n);
+  const [remaining, setRemaining] = useState(TIME_LIMIT_SEC);
+  const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
+
+  const boardRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<Drag | null>(null);
+  const selectionRef = useRef<Square | null>(null);
+  const boardStateRef = useRef<Board | null>(null);
+  const remainingRef = useRef(TIME_LIMIT_SEC);
+  const busyRef = useRef(false);
+  const phaseRef = useRef<Phase>('countdown');
+  const timersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    selectionRef.current = selection;
+    boardStateRef.current = board;
+    phaseRef.current = phase;
+  }, [selection, board, phase]);
+
+  const later = useCallback((fn: () => void, ms: number) => {
+    const id = window.setTimeout(fn, ms);
+    timersRef.current.push(id);
+  }, []);
+
+  // 화면을 떠나면 남은 타이머를 정리한다
+  useEffect(() => {
+    return () => {
+      for (const id of timersRef.current) window.clearTimeout(id);
+    };
+  }, []);
+
+  // 카운트다운: 3 → 2 → 1 → Start, 1초 간격
+  useEffect(() => {
+    if (phase !== 'countdown') return;
+    const id = window.setTimeout(() => {
+      if (countIdx < COUNTDOWN.length - 1) {
+        setCountIdx(countIdx + 1);
+      } else {
+        remainingRef.current = TIME_LIMIT_SEC;
+        setRemaining(TIME_LIMIT_SEC);
+        setScore(0n);
+        setSelection(null);
+        setRemoving(new Set());
+        busyRef.current = false;
+        setBoard(createBoard());
+        setPhase('playing');
+      }
+    }, 1000);
+    return () => window.clearTimeout(id);
+  }, [phase, countIdx, round]);
+
+  // 앱이 백그라운드(홈 화면 등)로 가면 게임을 일시정지한다
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden && phaseRef.current === 'playing' && !pausedRef.current) {
+        pausedRef.current = true;
+        dragRef.current = null;
+        setDragRect(null);
+        setRotation(0);
+        setPaused(true);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  const resume = () => {
+    pausedRef.current = false;
+    setPaused(false);
+  };
+
+  // 게임이 끝나면 최고 점수 갱신을 알린다
+  useEffect(() => {
+    if (phase === 'over') onGameOver(score);
+    // 끝난 순간의 점수 한 번만 보고한다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
+  // 타이머: 일시정지 중이거나 앱이 백그라운드에 있는 동안에는 줄어들지 않는다
+  useEffect(() => {
+    if (phase !== 'playing') return;
+    let last = performance.now();
+    const id = window.setInterval(() => {
+      const now = performance.now();
+      const elapsed = (now - last) / 1000;
+      last = now;
+      if (document.hidden || pausedRef.current) return;
+      remainingRef.current = Math.max(0, remainingRef.current - elapsed);
+      setRemaining(remainingRef.current);
+      if (remainingRef.current <= 0) {
+        dragRef.current = null;
+        setSelection(null);
+        setDragRect(null);
+        setRotation(0);
+        setPhase('over');
+      }
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [phase]);
+
+  const restart = () => {
+    for (const id of timersRef.current) window.clearTimeout(id);
+    timersRef.current = [];
+    dragRef.current = null;
+    busyRef.current = false;
+    pausedRef.current = false;
+    setPaused(false);
+    setBoard(null);
+    setSelection(null);
+    setDragRect(null);
+    setRemoving(new Set());
+    setRotation(0);
+    setCountIdx(0);
+    setRound((n) => n + 1);
+    setPhase('countdown');
+  };
+
+  const cellAt = (clientX: number, clientY: number) => {
+    const el = boardRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    const c = Math.floor(((clientX - rect.left) / rect.width) * COLS);
+    const r = Math.floor(((clientY - rect.top) / rect.height) * ROWS);
+    return {
+      r: Math.max(0, Math.min(ROWS - 1, r)),
+      c: Math.max(0, Math.min(COLS - 1, c)),
+      inside: c >= 0 && c < COLS && r >= 0 && r < ROWS,
+      rect,
+    };
+  };
+
+  /** 한 번 터트리기: 점수·시간을 올리고, 낙하가 끝나면 보드 전체를 다시 검사해 연쇄로 이어간다 */
+  const popWave = (current: Board, matched: Set<number>) => {
+    if (phaseRef.current !== 'playing') {
+      busyRef.current = false;
+      return;
+    }
+    setRemoving(matched);
+    setScore((sc) => sc + scoreFor(matched.size));
+    remainingRef.current = Math.min(
+      TIME_LIMIT_SEC,
+      remainingRef.current + matched.size * TIME_BONUS_PER_TILE_SEC,
+    );
+    setRemaining(remainingRef.current);
+    triggerHaptic();
+
+    later(() => {
+      const next = collapseAndRefill(current, matched);
+      setRemoving(new Set());
+      setBoard(next);
+      later(() => {
+        const more = findMatches(next, WHOLE_BOARD);
+        if (more.size > 0 && phaseRef.current === 'playing') {
+          popWave(next, more);
+        } else {
+          busyRef.current = false;
+        }
+      }, maxFallCells(next) * CELL_FALL_MS + SETTLE_MS);
+    }, POP_MS);
+  };
+
+  const resolveRotation = (sq: Square, quarterTurns: number) => {
+    const current = boardStateRef.current;
+    if (!current) return;
+    const rotated = rotateSquare(current, sq, quarterTurns);
+
+    // 돌린 타일은 제자리로 바로 옮긴다(미끄러지는 애니메이션 없이)
+    const ids = new Set<number>();
+    for (let r = sq.top; r < sq.top + sq.size; r++) {
+      for (let c = sq.left; c < sq.left + sq.size; c++) ids.add(rotated[r][c].id);
+    }
+    setInstant(ids);
+    requestAnimationFrame(() => requestAnimationFrame(() => setInstant(new Set())));
+    setBoard(rotated);
+    // 회전하면 터지든 안 터지든 선택을 해제한다
+    setSelection(null);
+
+    const matched = findMatches(rotated, sq);
+    if (matched.size === 0) return;
+    busyRef.current = true;
+    popWave(rotated, matched);
+  };
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (phaseRef.current !== 'playing' || pausedRef.current || busyRef.current || dragRef.current)
+      return;
+    const hit = cellAt(e.clientX, e.clientY);
+    if (!hit || !hit.inside) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+
+    const sel = selectionRef.current;
+    if (sel && inSquare(sel, hit.r, hit.c)) {
+      const cellW = hit.rect.width / COLS;
+      const cellH = hit.rect.height / ROWS;
+      const cx = hit.rect.left + (sel.left + sel.size / 2) * cellW;
+      const cy = hit.rect.top + (sel.top + sel.size / 2) * cellH;
+      dragRef.current = {
+        mode: 'rotate',
+        cx,
+        cy,
+        lastAngle: Math.atan2(e.clientY - cy, e.clientX - cx),
+        total: 0,
+        pointerId: e.pointerId,
+      };
+      return;
+    }
+
+    setSelection(null);
+    setDragRect(rectFromDrag(hit.r, hit.c, hit.r, hit.c));
+    dragRef.current = { mode: 'select', r0: hit.r, c0: hit.c, pointerId: e.pointerId };
+  };
+
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+
+    if (drag.mode === 'select') {
+      const hit = cellAt(e.clientX, e.clientY);
+      if (!hit) return;
+      setDragRect(rectFromDrag(drag.r0, drag.c0, hit.r, hit.c));
+      return;
+    }
+
+    const angle = Math.atan2(e.clientY - drag.cy, e.clientX - drag.cx);
+    let diff = angle - drag.lastAngle;
+    if (diff > Math.PI) diff -= 2 * Math.PI;
+    if (diff < -Math.PI) diff += 2 * Math.PI;
+    drag.lastAngle = angle;
+    drag.total += diff;
+    setRotation((drag.total * 180) / Math.PI);
+  };
+
+  const endDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    dragRef.current = null;
+    if (drag.mode === 'select') {
+      // 손을 뗀 위치까지 다시 계산한다(마지막 move 이벤트를 놓쳐도 맞게)
+      const hit = cellAt(e.clientX, e.clientY);
+      const rect = hit ? rectFromDrag(drag.r0, drag.c0, hit.r, hit.c) : null;
+      setDragRect(null);
+      if (rect?.valid && phaseRef.current === 'playing') {
+        setSelection({ top: rect.top, left: rect.left, size: rect.width });
+      }
+      return;
+    }
+
+    const quarterTurns = Math.round((drag.total * 180) / Math.PI / 90);
+    setRotation(0);
+    const sel = selectionRef.current;
+    if (!sel || quarterTurns % 4 === 0 || phaseRef.current !== 'playing') return;
+    resolveRotation(sel, quarterTurns);
+  };
+
+  const timeRatio = remaining / TIME_LIMIT_SEC;
+  // 타일 DOM 순서를 id 순으로 고정한다. 순서가 바뀌면 브라우저가 이동 애니메이션을 건너뛰어
+  // 기존 타일이 순간이동하고 새 타일만 내려오는 것처럼 보인다.
+  const tiles = board
+    ? board
+        .flatMap((row, r) => row.map((tile, c) => ({ tile, r, c })))
+        .sort((a, b) => a.tile.id - b.tile.id)
+    : [];
+
+  return (
+    <main className="game canvas">
+      {phase === 'countdown' && (
+        <div className="game-countdown" aria-live="assertive">
+          <span key={`${round}-${countIdx}`} className="game-countdown-text">
+            {COUNTDOWN[countIdx]}
+          </span>
+        </div>
+      )}
+
+      {phase === 'playing' && paused && (
+        <div className="game-paused">
+          <dl className="game-paused-stats">
+            <div className="game-paused-stat">
+              <dt>남은 시간</dt>
+              <dd>{Math.ceil(remaining)}초</dd>
+            </div>
+            <div className="game-paused-stat">
+              <dt>점수</dt>
+              <dd>{score.toLocaleString('ko-KR')}점</dd>
+            </div>
+          </dl>
+          <button type="button" className="nemo-btn nemo-btn-primary game-resume" onClick={resume}>
+            다시하기
+          </button>
+        </div>
+      )}
+
+      {phase !== 'countdown' && board && !(phase === 'playing' && paused) && (
+        <>
+          <section className="game-hud">
+            <div className="game-hud-row">
+              <span className="game-hud-label">점수</span>
+              <span className="game-hud-score">{score.toLocaleString('ko-KR')}</span>
+            </div>
+            <div
+              className="game-timebar"
+              role="progressbar"
+              aria-label="남은 시간"
+              aria-valuemin={0}
+              aria-valuemax={TIME_LIMIT_SEC}
+              aria-valuenow={Math.ceil(remaining)}
+            >
+              <div
+                className={`game-timebar-fill${remaining <= 10 ? ' is-low' : ''}`}
+                style={{ transform: `scaleX(${timeRatio})` }}
+              />
+            </div>
+            <span className="game-hud-time">{Math.ceil(remaining)}초</span>
+          </section>
+
+          <div className="game-board-wrap">
+            <div
+              ref={boardRef}
+              className="game-board"
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+            >
+              {tiles.map(({ tile, r, c }) => {
+                const selected = selection !== null && inSquare(selection, r, c);
+                const rotating = selected && rotation !== 0;
+                const classes = ['tile', `tile-${tile.color}`];
+                if (tile.drop > 0) classes.push('tile-spawn');
+                if (removing.has(tile.id)) classes.push('tile-pop');
+                if (instant.has(tile.id) || rotating) classes.push('tile-instant');
+                const style: CSSProperties & Record<string, string | number> = {
+                  left: `${(c * 100) / COLS}%`,
+                  top: `${(r * 100) / ROWS}%`,
+                  '--drop': tile.drop,
+                  // 움직인 칸 수에 비례한 시간 → 모든 타일이 같은 속도로 내려온다
+                  transitionDuration: `${tile.fall * CELL_FALL_MS}ms`,
+                  animationDuration: `${tile.drop * (tile.initial ? INITIAL_CELL_FALL_MS : CELL_FALL_MS)}ms`,
+                };
+                if (rotating && selection) {
+                  const ox = (selection.left + selection.size / 2 - c) * 100;
+                  const oy = (selection.top + selection.size / 2 - r) * 100;
+                  style.transformOrigin = `${ox}% ${oy}%`;
+                  style.transform = `rotate(${rotation}deg)`;
+                  style.zIndex = 2;
+                }
+                return (
+                  <div key={tile.id} className={classes.join(' ')} style={style}>
+                    <span className="tile-face" />
+                  </div>
+                );
+              })}
+
+              {dragRect && (
+                <div
+                  className={`game-drag-rect ${dragRect.valid ? 'is-valid' : 'is-invalid'}`}
+                  style={{
+                    left: `${(dragRect.left * 100) / COLS}%`,
+                    top: `${(dragRect.top * 100) / ROWS}%`,
+                    width: `${(dragRect.width * 100) / COLS}%`,
+                    height: `${(dragRect.height * 100) / ROWS}%`,
+                  }}
+                />
+              )}
+
+              {selection && (
+                <div
+                  className="game-selection"
+                  style={{
+                    left: `${(selection.left * 100) / COLS}%`,
+                    top: `${(selection.top * 100) / ROWS}%`,
+                    width: `${(selection.size * 100) / COLS}%`,
+                    height: `${(selection.size * 100) / ROWS}%`,
+                    transform: `rotate(${rotation}deg)`,
+                  }}
+                />
+              )}
+            </div>
+          </div>
+        </>
+      )}
+
+      {phase === 'over' && (
+        <div className="game-dim">
+          <div className="game-modal" role="dialog" aria-modal="true" aria-labelledby="game-result">
+            <p id="game-result" className="game-modal-score">
+              점수 : {score.toLocaleString('ko-KR')}점.
+            </p>
+            <p className="game-modal-best">
+              최고 점수 {(score > best ? score : best).toLocaleString('ko-KR')}점
+            </p>
+            <div className="game-modal-actions">
+              <button type="button" className="nemo-btn nemo-btn-secondary" onClick={onExit}>
+                메인화면
+              </button>
+              <button type="button" className="nemo-btn nemo-btn-primary" onClick={restart}>
+                다시하기
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}

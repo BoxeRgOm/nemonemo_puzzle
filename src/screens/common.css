@@ -1,0 +1,83 @@
+:root {
+  /* 투명 네비게이션 바의 더보기·닫기 버튼이 차지하는 높이(safe area 아래). 콘텐츠를 이만큼 내려 겹치지 않게 한다 */
+  --nav-reserve: 40px;
+}
+
+/* 공용 버튼 */
+.nemo-btn {
+  min-height: 56px;
+  padding: 0 var(--space-5);
+  border-radius: 14px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nemo-btn-primary {
+  background: var(--brand-primary);
+  color: var(--color-text-inverse);
+}
+
+.nemo-btn-secondary {
+  background: var(--color-bg);
+  border-color: #e3cfd6;
+  color: var(--color-text-strong);
+}
+
+.nemo-btn:active {
+  opacity: 0.85;
+}
+
+/* 모달 (게임 종료·앱 종료 확인) */
+.game-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  background: var(--dim);
+}
+
+.game-modal {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  border-radius: 20px;
+  background: var(--color-bg);
+}
+
+.game-modal-score {
+  margin: 0;
+  text-align: center;
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-display);
+  color: var(--color-text-strong);
+}
+
+.game-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.game-modal-title {
+  margin: 0;
+  text-align: center;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
+  color: var(--color-text-strong);
+}
+
+.game-modal-best {
+  margin: calc(var(--space-3) * -1) 0 0;
+  text-align: center;
+  font-size: var(--font-size-body-small);
+  color: var(--color-text-subtle);
+}
