@@ -1,3 +1,4 @@
+import { isLeaderboardSupported, openLeaderboard } from '../game/leaderboard';
 import './Intro.css';
 
 export const DEVELOPER_NAME = 'BoxerGom';
@@ -13,7 +14,8 @@ const RULES = [
   '타일을 드래그해 2×2부터 6×6까지 정사각형으로 선택해요.',
   '선택한 영역을 드래그하면 가운데를 중심으로 돌아가요.',
   '손을 떼었을 때 같은 색 타일이 정사각형을 이루면 사라져요.',
-  '한 번에 터트린 타일이 n개면 2ⁿ점을 얻고, 남은 시간도 늘어나요.',
+  '한 번 선택해서 돌리는 것이 한 턴이에요. 한 턴에 연쇄까지 합쳐 n개를 터트리면 2ⁿ점을 얻어요.',
+  '턴이 끝나면 터트린 타일 1개당 0.25초씩 시간이 늘어나요(최대 60초).',
   '60초가 다 지나면 게임이 끝나요.',
 ];
 
@@ -49,6 +51,15 @@ export function Intro({ best, onStart }: Props) {
         <button type="button" className="nemo-btn nemo-btn-primary intro-start" onClick={onStart}>
           게임 시작
         </button>
+        {isLeaderboardSupported() && (
+          <button
+            type="button"
+            className="nemo-btn nemo-btn-secondary intro-start"
+            onClick={() => void openLeaderboard()}
+          >
+            순위 보기
+          </button>
+        )}
       </div>
     </main>
   );

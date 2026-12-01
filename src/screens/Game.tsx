@@ -19,6 +19,7 @@ import {
   rotateSquare,
   scoreFor,
 } from '../game/logic';
+import { isLeaderboardSupported, openLeaderboard, submitLeaderboardScore } from '../game/leaderboard';
 import './Game.css';
 
 type Props = {
@@ -72,6 +73,8 @@ export function Game({ best, onGameOver, onExit }: Props) {
   const [remaining, setRemaining] = useState(TIME_LIMIT_SEC);
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
+  /** 턴 진행 중에 시간이 다 됐는지 — 턴이 끝나면 게임을 끝낸다 */
+  const timeUpRef = useRef(false);
 
   const boardRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<Drag | null>(null);
@@ -142,10 +145,22 @@ export function Game({ best, onGameOver, onExit }: Props) {
 
   // 게임이 끝나면 최고 점수 갱신을 알린다
   useEffect(() => {
-    if (phase === 'over') onGameOver(score);
+    if (phase === 'over') {
+      onGameOver(score);
+      // 플레이가 끝난 뒤 한 번만 토스 게임센터 리더보드에 점수를 제출한다
+      void submitLeaderboardScore(score);
+    }
     // 끝난 순간의 점수 한 번만 보고한다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
+
+  const endGame = () => {
+    dragRef.current = null;
+    setSelection(null);
+    setDragRect(null);
+    setRotation(0);
+    setPhase('over');
+  };
 
   // 타이머: 일시정지 중이거나 앱이 백그라운드에 있는 동안에는 줄어들지 않는다
   useEffect(() => {
@@ -159,11 +174,12 @@ export function Game({ best, onGameOver, onExit }: Props) {
       remainingRef.current = Math.max(0, remainingRef.current - elapsed);
       setRemaining(remainingRef.current);
       if (remainingRef.current <= 0) {
-        dragRef.current = null;
-        setSelection(null);
-        setDragRect(null);
-        setRotation(0);
-        setPhase('over');
+        // 턴(터트리기·연쇄)이 진행 중이면 그 턴의 점수를 계산한 뒤 끝낸다
+        if (busyRef.current) {
+          timeUpRef.current = true;
+          return;
+        }
+        endGame();
       }
     }, 100);
     return () => window.clearInterval(id);
@@ -174,6 +190,7 @@ export function Game({ best, onGameOver, onExit }: Props) {
     timersRef.current = [];
     dragRef.current = null;
     busyRef.current = false;
+    timeUpRef.current = false;
     pausedRef.current = false;
     setPaused(false);
     setBoard(null);
@@ -200,19 +217,29 @@ export function Game({ best, onGameOver, onExit }: Props) {
     };
   };
 
-  /** 한 번 터트리기: 점수·시간을 올리고, 낙하가 끝나면 보드 전체를 다시 검사해 연쇄로 이어간다 */
-  const popWave = (current: Board, matched: Set<number>) => {
-    if (phaseRef.current !== 'playing') {
-      busyRef.current = false;
+  /** 턴이 끝났을 때: 이번 턴에 터트린 타일 수 n으로 2^n점과 n×0.25초를 더한다 */
+  const finishTurn = (tilesThisTurn: number) => {
+    busyRef.current = false;
+    setScore((sc) => sc + scoreFor(tilesThisTurn));
+    if (timeUpRef.current) {
+      // 턴 도중 시간이 다 됐으면 시간은 더하지 않고 게임을 끝낸다
+      timeUpRef.current = false;
+      remainingRef.current = 0;
+      setRemaining(0);
+      endGame();
       return;
     }
-    setRemoving(matched);
-    setScore((sc) => sc + scoreFor(matched.size));
     remainingRef.current = Math.min(
       TIME_LIMIT_SEC,
-      remainingRef.current + matched.size * TIME_BONUS_PER_TILE_SEC,
+      remainingRef.current + tilesThisTurn * TIME_BONUS_PER_TILE_SEC,
     );
     setRemaining(remainingRef.current);
+  };
+
+  /** 한 번 터트리기: 낙하가 끝나면 보드 전체를 다시 검사해 연쇄로 이어간다. 연쇄도 같은 턴이다 */
+  const popWave = (current: Board, matched: Set<number>, tilesSoFar: number) => {
+    const tilesThisTurn = tilesSoFar + matched.size;
+    setRemoving(matched);
     triggerHaptic();
 
     later(() => {
@@ -221,10 +248,10 @@ export function Game({ best, onGameOver, onExit }: Props) {
       setBoard(next);
       later(() => {
         const more = findMatches(next, WHOLE_BOARD);
-        if (more.size > 0 && phaseRef.current === 'playing') {
-          popWave(next, more);
+        if (more.size > 0) {
+          popWave(next, more, tilesThisTurn);
         } else {
-          busyRef.current = false;
+          finishTurn(tilesThisTurn);
         }
       }, maxFallCells(next) * CELL_FALL_MS + SETTLE_MS);
     }, POP_MS);
@@ -249,7 +276,7 @@ export function Game({ best, onGameOver, onExit }: Props) {
     const matched = findMatches(rotated, sq);
     if (matched.size === 0) return;
     busyRef.current = true;
-    popWave(rotated, matched);
+    popWave(rotated, matched, 0);
   };
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -467,6 +494,15 @@ export function Game({ best, onGameOver, onExit }: Props) {
                 다시하기
               </button>
             </div>
+            {isLeaderboardSupported() && (
+              <button
+                type="button"
+                className="nemo-btn nemo-btn-secondary game-modal-wide"
+                onClick={() => void openLeaderboard()}
+              >
+                순위 보기
+              </button>
+            )}
           </div>
         </div>
       )}

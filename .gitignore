@@ -33,3 +33,4 @@ dist-ssr
 .env.*
 .ait-debug-deployments.json
 *.tsbuildinfo
+.vite

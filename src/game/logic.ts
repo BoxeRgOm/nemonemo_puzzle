@@ -4,8 +4,8 @@ export const MIN_SQUARE = 2;
 export const MAX_SQUARE = 6;
 
 export const TIME_LIMIT_SEC = 60;
-/** 터트린 타일 1개당 늘어나는 시간(초). 남은 시간은 TIME_LIMIT_SEC를 넘지 않는다. */
-export const TIME_BONUS_PER_TILE_SEC = 0.5;
+/** 한 턴에 터트린 타일 1개당 턴이 끝날 때 늘어나는 시간(초). 남은 시간은 TIME_LIMIT_SEC를 넘지 않는다. */
+export const TIME_BONUS_PER_TILE_SEC = 0.25;
 
 /** 타일 4색 — 실제 색값은 Game.css의 --tile-* 변수 */
 export type TileColor = 'peach' | 'cream' | 'mauve' | 'slate';
@@ -180,7 +180,7 @@ export function maxFallCells(board: Board): number {
   return max;
 }
 
-/** 점수 = 2^n (n = 한 번에 터트린 타일 수). n이 커도 정확하도록 BigInt로 계산한다 */
+/** 한 턴의 점수 = 2^n (n = 그 턴에 연쇄까지 포함해 터트린 타일 수). n이 커도 정확하도록 BigInt로 계산한다 */
 export function scoreFor(tileCount: number): bigint {
   return 1n << BigInt(tileCount);
 }
