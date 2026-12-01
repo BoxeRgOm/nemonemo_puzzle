@@ -19,7 +19,7 @@ import {
   rotateSquare,
   scoreFor,
 } from '../game/logic';
-import { isLeaderboardSupported, openLeaderboard, submitLeaderboardScore } from '../game/leaderboard';
+import { submitLeaderboardScore } from '../game/leaderboard';
 import './Game.css';
 
 type Props = {
@@ -382,7 +382,7 @@ export function Game({ best, onGameOver, onExit }: Props) {
             </div>
           </dl>
           <button type="button" className="nemo-btn nemo-btn-primary game-resume" onClick={resume}>
-            다시하기
+            계속하기
           </button>
         </div>
       )}
@@ -494,15 +494,6 @@ export function Game({ best, onGameOver, onExit }: Props) {
                 다시하기
               </button>
             </div>
-            {isLeaderboardSupported() && (
-              <button
-                type="button"
-                className="nemo-btn nemo-btn-secondary game-modal-wide"
-                onClick={() => void openLeaderboard()}
-              >
-                순위 보기
-              </button>
-            )}
           </div>
         </div>
       )}

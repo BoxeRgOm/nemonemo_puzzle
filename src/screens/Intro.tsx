@@ -1,4 +1,3 @@
-import { isLeaderboardSupported, openLeaderboard } from '../game/leaderboard';
 import './Intro.css';
 
 export const DEVELOPER_NAME = 'BoxerGom';
@@ -51,15 +50,6 @@ export function Intro({ best, onStart }: Props) {
         <button type="button" className="nemo-btn nemo-btn-primary intro-start" onClick={onStart}>
           게임 시작
         </button>
-        {isLeaderboardSupported() && (
-          <button
-            type="button"
-            className="nemo-btn nemo-btn-secondary intro-start"
-            onClick={() => void openLeaderboard()}
-          >
-            순위 보기
-          </button>
-        )}
       </div>
     </main>
   );
