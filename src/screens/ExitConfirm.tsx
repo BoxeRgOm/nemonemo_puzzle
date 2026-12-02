@@ -9,7 +9,7 @@ export function ExitConfirm({ onCancel, onConfirm }: Props) {
     <div className="game-dim">
       <div className="game-modal" role="dialog" aria-modal="true" aria-labelledby="exit-title">
         <p id="exit-title" className="game-modal-title">
-          Nemo Nemo를 종료할까요?
+          돌려돌려 네모네모를 종료할까요?
         </p>
         <div className="game-modal-actions">
           <button type="button" className="nemo-btn nemo-btn-secondary" onClick={onCancel}>

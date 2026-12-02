@@ -24,8 +24,11 @@ export function Intro({ best, onStart }: Props) {
       <header className="intro-head">
         <div className="intro-title-row">
           <h1 className="intro-title">
-            Nemo Nemo
-            <span className="intro-version">{APP_VERSION}</span>
+            <span className="intro-title-sub">돌려돌려!</span>
+            <span className="intro-title-main">
+              네모네모
+              <span className="intro-version">{APP_VERSION}</span>
+            </span>
           </h1>
         </div>
         <div className="intro-dev">

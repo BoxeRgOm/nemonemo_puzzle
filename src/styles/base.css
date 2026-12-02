@@ -14,7 +14,9 @@
 
 body {
   margin: 0;
-  font-family: "Tossface", -apple-system, system-ui, "Malgun Gothic", sans-serif;
+  /* Tossface는 숫자(0-9) 글리프도 갖고 있어 맨 앞에 두면 숫자가 이모지 서체로 그려진다.
+     시스템 서체 뒤에 두어 숫자·글자는 시스템 서체로, 이모지만 Tossface로 그리게 한다 */
+  font-family: -apple-system, system-ui, "Malgun Gothic", "Tossface", sans-serif;
   word-break: keep-all;
   overflow-wrap: break-word;
   letter-spacing: 0;
