@@ -17,14 +17,15 @@
   justify-content: center;
 }
 
-/* 제목: 윗줄 '돌려돌려!', 아랫줄 더 큰 '네모네모'. 버전은 '네모네모' 오른쪽 아래에 붙이고 제목은 가운데를 유지한다 */
+/* 제목: 윗줄 '돌려돌려!', 아랫줄 더 큰 '네모네모'. 제목 묶음은 화면 가운데에 두고,
+   '돌려돌려!'는 '네모네모'의 시작점(왼쪽)에 맞춘다. 버전은 '네모네모' 오른쪽 아래에 붙인다 */
 .intro-title {
   margin: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-1);
-  text-align: center;
+  text-align: left;
   color: var(--color-text-strong);
 }
 
