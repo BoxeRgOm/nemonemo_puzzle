@@ -2,7 +2,7 @@ import './Intro.css';
 
 export const DEVELOPER_NAME = 'BoxerGom';
 export const DEVELOPER_EMAIL = 'artipact@gmail.com';
-export const APP_VERSION = 'v0.0.2';
+export const APP_VERSION = 'v0.0.3';
 
 type Props = {
   best: bigint;
