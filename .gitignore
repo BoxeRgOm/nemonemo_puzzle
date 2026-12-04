@@ -34,3 +34,6 @@ dist-ssr
 .ait-debug-deployments.json
 *.tsbuildinfo
 .vite
+
+# Single-file HTML build output
+standalone

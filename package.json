@@ -1,7 +1,7 @@
 {
   "name": "nemo-nemo",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.0.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "deploy": "ait deploy",
     "heroku-postbuild": "tsc -b && vite build",
-    "start": "serve -s dist -l $PORT"
+    "start": "serve -s dist -l $PORT",
+    "build:html": "tsc -b && vite build && node scripts/build-standalone.mjs"
   },
   "dependencies": {
     "@apps-in-toss/web-framework": "3.10.0",
