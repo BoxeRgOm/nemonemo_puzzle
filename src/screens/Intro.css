@@ -13,8 +13,16 @@
 }
 
 .intro-title-row {
+  position: relative;
   display: flex;
   justify-content: center;
+}
+
+/* 공지 버튼: 화면 왼쪽 끝, '돌려돌려!' 줄(20px × 1.2 = 24px)의 세로 가운데에 맞춘다 */
+.intro-notice {
+  position: absolute;
+  left: 0;
+  top: calc((var(--font-size-title) * 1.2 - 44px) / 2);
 }
 
 /* 제목: 윗줄 '돌려돌려!', 아랫줄 더 큰 '네모네모'. 제목 묶음은 화면 가운데에 두고,
@@ -76,12 +84,14 @@
 }
 
 .intro-rules {
+  /* 남는 세로 공간을 채우되, 위아래에 여백을 두어 이전보다 조금 낮게 한다 */
   flex: 1;
+  margin-block: var(--space-4);
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: var(--space-3);
-  padding: var(--space-5) var(--space-4);
+  padding: var(--space-4) var(--space-4);
   border-radius: 16px;
   background: var(--color-bg-canvas);
 }

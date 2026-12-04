@@ -1,0 +1,160 @@
+/* 인트로 '돌려돌려!' 줄 높이에 맞춘 작은 둥근 공지 버튼.
+   보이는 원은 32px로 작게, 누르는 영역은 44px로 유지한다 */
+.notice-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-inverse);
+  cursor: pointer;
+}
+
+.notice-btn::before {
+  content: '';
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+}
+
+.notice-btn svg {
+  position: relative;
+}
+
+.notice-btn:active::before {
+  opacity: 0.8;
+}
+
+/* 공지사항 게시판 모달 */
+.notice-modal {
+  width: 100%;
+  max-width: 360px;
+  max-height: min(70dvh, 560px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.notice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-2) var(--space-3) var(--space-5);
+  border-bottom: 1px solid #f0e2e6;
+}
+
+.notice-title {
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
+  color: var(--color-text-strong);
+}
+
+.notice-close {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+}
+
+.notice-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.notice-status {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-5);
+  text-align: center;
+  font-size: var(--font-size-body-small);
+  line-height: 1.5;
+  word-break: keep-all;
+  color: var(--color-text-subtle);
+}
+
+.notice-status p {
+  margin: 0;
+}
+
+.notice-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notice-item + .notice-item {
+  border-top: 1px solid #f0e2e6;
+}
+
+/* 접힌 상태: 제목(왼쪽) · 날짜(오른쪽) 한 줄. 누르면 본문이 펼쳐진다 */
+.notice-item-head {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notice-item-head:active {
+  background: var(--color-bg-canvas);
+}
+
+.notice-item-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-body-small);
+  font-weight: 700;
+  word-break: keep-all;
+  color: var(--color-text-strong);
+}
+
+.notice-item-date {
+  flex: none;
+  font-size: var(--font-size-caption);
+  color: var(--color-text-hint);
+}
+
+.notice-item-chevron {
+  flex: none;
+  display: inline-flex;
+  color: var(--color-text-hint);
+  transition: transform 0.2s ease;
+}
+
+.notice-item.is-open .notice-item-chevron {
+  transform: rotate(180deg);
+}
+
+.notice-item-body {
+  margin: 0;
+  padding: 0 var(--space-5) var(--space-4);
+  font-size: var(--font-size-body-small);
+  line-height: 1.55;
+  white-space: pre-line;
+  word-break: keep-all;
+  color: var(--color-text-default);
+}

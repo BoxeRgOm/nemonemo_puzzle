@@ -1,8 +1,10 @@
+import { useState } from 'react';
+import { NoticeButton, NoticeModal } from './Notice';
 import './Intro.css';
 
 export const DEVELOPER_NAME = 'BoxerGom';
 export const DEVELOPER_EMAIL = 'artipact@gmail.com';
-export const APP_VERSION = 'v0.0.3';
+export const APP_VERSION = 'v0.0.4';
 
 type Props = {
   best: bigint;
@@ -19,10 +21,15 @@ const RULES = [
 ];
 
 export function Intro({ best, onStart }: Props) {
+  const [noticeOpen, setNoticeOpen] = useState(false);
+
   return (
     <main className="intro canvas">
       <header className="intro-head">
         <div className="intro-title-row">
+          <div className="intro-notice">
+            <NoticeButton onClick={() => setNoticeOpen(true)} />
+          </div>
           <h1 className="intro-title">
             <span className="intro-title-sub">돌려돌려!</span>
             <span className="intro-title-main">
@@ -54,6 +61,8 @@ export function Intro({ best, onStart }: Props) {
           게임 시작
         </button>
       </div>
+
+      {noticeOpen && <NoticeModal onClose={() => setNoticeOpen(false)} />}
     </main>
   );
 }
