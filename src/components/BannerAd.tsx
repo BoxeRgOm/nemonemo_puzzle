@@ -1,9 +1,20 @@
 import { TossAds, isMinVersionSupported } from '@apps-in-toss/web-framework';
 import { useEffect, useRef, useState } from 'react';
 
-/** 개발·테스트용 리스트형 배너 ID. 실제 ID는 콘솔에서 발급받아 VITE_BANNER_AD_GROUP_ID로 넣는다 */
+/** 개발·테스트용 리스트형 배너 ID. 테스트 중 실제 ID를 쓰면 광고 정책 위반이라 개발 서버와 테스트 빌드는 항상 이 값을 쓴다 */
 const TEST_BANNER_AD_GROUP_ID = 'ait-ad-test-banner-id';
-const BANNER_AD_GROUP_ID = import.meta.env.VITE_BANNER_AD_GROUP_ID || TEST_BANNER_AD_GROUP_ID;
+
+type AdsConfig = { bannerAdGroupId?: string };
+
+// 프로젝트 루트의 ads.config.json(.gitignore 대상)에서 실제 광고 ID를 읽는다.
+// 파일이 없어도 빌드가 깨지지 않도록 glob으로 선택적으로 불러온다
+const adsConfig: AdsConfig =
+  Object.values(import.meta.glob<AdsConfig>('/ads.config.json', { eager: true, import: 'default' }))[0] ?? {};
+
+const isTestBuild = import.meta.env.DEV || import.meta.env.VITE_LEADERBOARD_SUBMIT === 'off';
+
+const BANNER_AD_GROUP_ID =
+  (!isTestBuild && adsConfig.bannerAdGroupId?.trim()) || TEST_BANNER_AD_GROUP_ID;
 
 /** 배너 API는 토스 앱 5.241.0 이상에서만 쓸 수 있다. 미만이면 빈 화면이 나올 수 있어 감춘다 */
 function isBannerAvailable(): boolean {

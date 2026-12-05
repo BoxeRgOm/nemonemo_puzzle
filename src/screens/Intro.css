@@ -1,7 +1,7 @@
 .intro {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-4);
   /* 상단 safe area + 투명 네비게이션 바(더보기·닫기 버튼) 자리 */
   padding-top: calc(var(--safe-top, 0px) + var(--nav-reserve));
   /* 화면 높이에 딱 맞춰(#root 위아래 24px 여백 제외) 게임 방법 영역만 스크롤되게 한다 */
@@ -87,12 +87,30 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
   border-radius: 16px;
   background: var(--color-bg-canvas);
+}
+
+/* 게임 방법 스크롤바를 항상 보이게 한다(모바일 WebView는 기본 스크롤바가 스크롤할 때만 잠깐 보인다) */
+.intro-rules::-webkit-scrollbar {
+  -webkit-appearance: none;
+  width: 6px;
+}
+
+.intro-rules::-webkit-scrollbar-track {
+  margin-block: var(--space-4);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.intro-rules::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--color-text-hint);
 }
 
 .intro-rules-title {
@@ -118,14 +136,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .intro-best {
   margin: 0;
-  font-size: var(--font-size-body-small);
+  font-size: var(--font-size-caption);
   font-weight: 600;
-  color: var(--color-text-default);
+  color: var(--color-text-subtle);
 }
 
 .intro-start {

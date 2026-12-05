@@ -37,3 +37,6 @@ dist-ssr
 
 # Single-file HTML build output
 standalone
+
+# 광고 ID(콘솔에서 발급). 형식은 ads.config.example.json 참고
+ads.config.json

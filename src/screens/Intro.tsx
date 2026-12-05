@@ -44,7 +44,7 @@ export function Intro({ best, onStart }: Props) {
       </header>
 
       <div className="intro-cta">
-        {best > 0n && <p className="intro-best">최고 점수 {best.toLocaleString('ko-KR')}점</p>}
+        {best > 0n && <p className="intro-best">내 최고 점수 {best.toLocaleString('ko-KR')}점</p>}
         <button type="button" className="nemo-btn nemo-btn-primary intro-start" onClick={onStart}>
           게임 시작
         </button>
