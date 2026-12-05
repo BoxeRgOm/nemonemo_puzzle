@@ -4,7 +4,7 @@ import { NoticeButton, NoticeModal } from './Notice';
 import './Intro.css';
 
 export const DEVELOPER_NAME = 'BoxerGom';
-export const APP_VERSION = 'v0.0.5';
+export const APP_VERSION = 'v0.0.6';
 
 type Props = {
   best: bigint;
@@ -15,7 +15,8 @@ const RULES = [
   '타일을 드래그해 2×2부터 6×6까지 정사각형으로 선택해요.',
   '선택한 영역을 드래그하면 가운데를 중심으로 돌아가요.',
   '손을 떼었을 때 같은 색 타일이 정사각형을 이루면 사라져요.',
-  '한 번 선택해서 돌리는 것이 한 턴이에요. 한 턴에 연쇄까지 합쳐 n개를 터트리면 2ⁿ점을 얻어요.',
+  '한 번 선택해서 돌리는 것이 한 턴이에요. 터진 자리로 타일이 떨어지며 또 터지면 콤보예요.',
+  '한 턴에 콤보까지 합쳐 n개를 터트리고 m번 터졌다면 n²×m점을 얻어요.',
   '턴이 끝나면 터트린 타일 1개당 0.25초씩 시간이 늘어나요(최대 60초).',
   '60초가 다 지나면 게임이 끝나요.',
 ];

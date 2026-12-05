@@ -42,7 +42,7 @@ export async function submitLeaderboardScore(score: bigint): Promise<void> {
   }
   try {
     if (!Game.setLeaderboardScore.isSupported()) return;
-    // 점수는 숫자 문자열로 보낸다. 2ⁿ 점수가 커도 정수 문자열 그대로 전달한다
+    // 점수는 숫자 문자열로 보낸다. 정수 문자열 그대로 전달한다
     const result = await Game.setLeaderboardScore({ score: score.toString() });
     if (result && result.statusCode !== 'SUCCESS') {
       console.warn('[leaderboard] 점수 제출 실패:', result.statusCode);

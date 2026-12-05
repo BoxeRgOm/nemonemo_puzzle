@@ -6,7 +6,10 @@ import { Storage, User } from '@apps-in-toss/web-framework';
  */
 export type Profile = { userKey: string; best: bigint };
 
-const bestKey = (userKey: string) => `nemo-nemo:best:${userKey}`;
+// v0.0.6에서 점수 계산이 2ⁿ → n²로 바뀌어, 최고 점수를 새 키(best-v2)에 따로 저장한다
+const bestKey = (userKey: string) => `nemo-nemo:best-v2:${userKey}`;
+// 2ⁿ 방식 시절의 최고 점수 키. 불러올 때 지운다
+const legacyBestKey = (userKey: string) => `nemo-nemo:best:${userKey}`;
 
 export async function loadProfile(): Promise<Profile> {
   let userKey = 'local';
@@ -15,6 +18,12 @@ export async function loadProfile(): Promise<Profile> {
     if (res?.hash) userKey = res.hash;
   } catch {
     // 식별키를 못 받아도 게임은 그대로 시작한다
+  }
+
+  try {
+    await Storage.removeItem(legacyBestKey(userKey));
+  } catch {
+    // 예전 기록을 못 지워도 새 키만 읽으므로 게임에는 영향이 없다
   }
 
   let best = 0n;

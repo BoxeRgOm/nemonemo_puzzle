@@ -217,10 +217,10 @@ export function Game({ best, onGameOver, onExit }: Props) {
     };
   };
 
-  /** 턴이 끝났을 때: 이번 턴에 터트린 타일 수 n으로 2^n점과 n×0.25초를 더한다 */
-  const finishTurn = (tilesThisTurn: number) => {
+  /** 턴이 끝났을 때: 터트린 타일 수 n과 콤보 수 m으로 n²×m점, n×0.25초를 더한다 */
+  const finishTurn = (tilesThisTurn: number, combos: number) => {
     busyRef.current = false;
-    setScore((sc) => sc + scoreFor(tilesThisTurn));
+    setScore((sc) => sc + scoreFor(tilesThisTurn, combos));
     // 턴 도중 0초가 됐어도 이번 턴(연쇄 포함)의 점수와 시간을 모두 더한다.
     // 더한 시간이 남아 있으면 게임을 이어 가고, 그래도 0초면 끝낸다
     timeUpRef.current = false;
@@ -232,9 +232,10 @@ export function Game({ best, onGameOver, onExit }: Props) {
     if (remainingRef.current <= 0) endGame();
   };
 
-  /** 한 번 터트리기: 낙하가 끝나면 보드 전체를 다시 검사해 연쇄로 이어간다. 연쇄도 같은 턴이다 */
-  const popWave = (current: Board, matched: Set<number>, tilesSoFar: number) => {
+  /** 한 번 터트리기: 낙하가 끝나면 보드 전체를 다시 검사해 콤보로 이어간다. 콤보도 같은 턴이다 */
+  const popWave = (current: Board, matched: Set<number>, tilesSoFar: number, combosSoFar: number) => {
     const tilesThisTurn = tilesSoFar + matched.size;
+    const combos = combosSoFar + 1;
     setRemoving(matched);
     triggerHaptic();
 
@@ -245,9 +246,9 @@ export function Game({ best, onGameOver, onExit }: Props) {
       later(() => {
         const more = findMatches(next, WHOLE_BOARD);
         if (more.size > 0) {
-          popWave(next, more, tilesThisTurn);
+          popWave(next, more, tilesThisTurn, combos);
         } else {
-          finishTurn(tilesThisTurn);
+          finishTurn(tilesThisTurn, combos);
         }
       }, maxFallCells(next) * CELL_FALL_MS + SETTLE_MS);
     }, POP_MS);
@@ -272,7 +273,7 @@ export function Game({ best, onGameOver, onExit }: Props) {
     const matched = findMatches(rotated, sq);
     if (matched.size === 0) return;
     busyRef.current = true;
-    popWave(rotated, matched, 0);
+    popWave(rotated, matched, 0, 0);
   };
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {

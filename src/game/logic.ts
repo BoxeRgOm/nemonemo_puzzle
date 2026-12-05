@@ -180,7 +180,12 @@ export function maxFallCells(board: Board): number {
   return max;
 }
 
-/** 한 턴의 점수 = 2^n (n = 그 턴에 연쇄까지 포함해 터트린 타일 수). n이 커도 정확하도록 BigInt로 계산한다 */
-export function scoreFor(tileCount: number): bigint {
-  return 1n << BigInt(tileCount);
+/**
+ * 한 턴의 점수 = n² × m
+ * - n: 그 턴에 콤보까지 포함해 터트린 타일 수
+ * - m: 그 턴에 타일이 터진 횟수(콤보 수). 처음 터진 것이 1이고, 낙하 뒤 다시 터질 때마다 1씩 늘어난다
+ */
+export function scoreFor(tileCount: number, comboCount: number): bigint {
+  const n = BigInt(tileCount);
+  return n * n * BigInt(comboCount);
 }
