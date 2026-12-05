@@ -1,10 +1,10 @@
 import { useState } from 'react';
+import { BannerAd } from '../components/BannerAd';
 import { NoticeButton, NoticeModal } from './Notice';
 import './Intro.css';
 
 export const DEVELOPER_NAME = 'BoxerGom';
-export const DEVELOPER_EMAIL = 'artipact@gmail.com';
-export const APP_VERSION = 'v0.0.4';
+export const APP_VERSION = 'v0.0.5';
 
 type Props = {
   best: bigint;
@@ -40,9 +40,15 @@ export function Intro({ best, onStart }: Props) {
         </div>
         <div className="intro-dev">
           <p className="intro-dev-name">만든이 : {DEVELOPER_NAME}</p>
-          <p className="intro-dev-email">{DEVELOPER_EMAIL}</p>
         </div>
       </header>
+
+      <div className="intro-cta">
+        {best > 0n && <p className="intro-best">최고 점수 {best.toLocaleString('ko-KR')}점</p>}
+        <button type="button" className="nemo-btn nemo-btn-primary intro-start" onClick={onStart}>
+          게임 시작
+        </button>
+      </div>
 
       <section className="intro-rules" aria-labelledby="intro-rules-title">
         <h2 id="intro-rules-title" className="intro-rules-title">
@@ -55,12 +61,7 @@ export function Intro({ best, onStart }: Props) {
         </ol>
       </section>
 
-      <div className="intro-cta">
-        {best > 0n && <p className="intro-best">최고 점수 {best.toLocaleString('ko-KR')}점</p>}
-        <button type="button" className="nemo-btn nemo-btn-primary intro-start" onClick={onStart}>
-          게임 시작
-        </button>
-      </div>
+      <BannerAd className="intro-ad" />
 
       {noticeOpen && <NoticeModal onClose={() => setNoticeOpen(false)} />}
     </main>

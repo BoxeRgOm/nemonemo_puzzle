@@ -4,6 +4,10 @@
   gap: var(--space-6);
   /* 상단 safe area + 투명 네비게이션 바(더보기·닫기 버튼) 자리 */
   padding-top: calc(var(--safe-top, 0px) + var(--nav-reserve));
+  /* 화면 높이에 딱 맞춰(#root 위아래 24px 여백 제외) 게임 방법 영역만 스크롤되게 한다 */
+  height: calc(100vh - 48px);
+  height: calc(100dvh - 48px);
+  min-height: 0;
 }
 
 .intro-head {
@@ -77,21 +81,16 @@
   color: var(--color-text-default);
 }
 
-.intro-dev-email {
-  margin: 0;
-  font-size: var(--font-size-caption);
-  color: var(--color-text-subtle);
-}
-
 .intro-rules {
-  /* 남는 세로 공간을 채우되, 위아래에 여백을 두어 이전보다 조금 낮게 한다 */
-  flex: 1;
-  margin-block: var(--space-4);
+  /* 내용만큼 높이를 갖되, 시작 버튼과 배너 사이에 다 들어가지 않으면 줄어들어 이 영역만 스크롤한다 */
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: var(--space-3);
-  padding: var(--space-4) var(--space-4);
+  padding: var(--space-4);
   border-radius: 16px;
   background: var(--color-bg-canvas);
 }
@@ -120,7 +119,6 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
-  padding-bottom: max(34px, var(--safe-bottom, 0px));
 }
 
 .intro-best {
@@ -133,4 +131,18 @@
 .intro-start {
   width: 100%;
   max-width: 320px;
+}
+
+/* 맨 아래 배너 광고: #root 좌우·아래 여백(24px)을 넘어 화면 너비 전체를 쓰고,
+   아래 safe area만큼 띄운다. 게임 방법 영역과는 간격을 둬 의도치 않은 클릭을 막는다 */
+.intro-ad {
+  flex: none;
+  margin: auto -24px -24px;
+  padding-bottom: var(--safe-bottom, 0px);
+  background: var(--color-bg);
+}
+
+/* 배너가 없을 때(미지원 환경)는 게임 방법 아래에 safe area 여백을 둔다 */
+.intro > .intro-rules:last-of-type:not(:has(+ .intro-ad)) {
+  margin-bottom: max(10px, var(--safe-bottom, 0px));
 }
