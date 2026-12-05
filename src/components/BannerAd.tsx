@@ -1,25 +1,30 @@
 import { TossAds, isMinVersionSupported } from '@apps-in-toss/web-framework';
 import { useEffect, useRef, useState } from 'react';
 
-/** 개발·테스트용 리스트형 배너 ID. 테스트 중 실제 ID를 쓰면 광고 정책 위반이라 개발 서버와 테스트 빌드는 항상 이 값을 쓴다 */
-const TEST_BANNER_AD_GROUP_ID = 'ait-ad-test-banner-id';
+const isTestBuild = import.meta.env.DEV || import.meta.env.VITE_LEADERBOARD_SUBMIT === 'off';
 
 type AdsConfig = { bannerAdGroupId?: string };
 
-// 프로젝트 루트의 ads.config.json(.gitignore 대상)에서 실제 광고 ID를 읽는다.
-// 파일이 없어도 빌드가 깨지지 않도록 glob으로 선택적으로 불러온다
-const adsConfig: AdsConfig =
-  Object.values(import.meta.glob<AdsConfig>('/ads.config.json', { eager: true, import: 'default' }))[0] ?? {};
-
-const isTestBuild = import.meta.env.DEV || import.meta.env.VITE_LEADERBOARD_SUBMIT === 'off';
-
-const BANNER_AD_GROUP_ID =
-  (!isTestBuild && adsConfig.bannerAdGroupId?.trim()) || TEST_BANNER_AD_GROUP_ID;
+/**
+ * 배너 광고 그룹 ID.
+ * - 개발 서버·테스트 빌드: 토스 테스트 ID(테스트 중 실제 ID를 쓰면 광고 정책 위반)
+ * - 출시 빌드: 프로젝트 루트 ads.config.json(.gitignore 대상)의 실제 ID. 비어 있으면 배너를 감춘다
+ * 검수는 출시 번들에 테스트 ID 문자열이 남아 있으면 반려하므로, 두 값은 빌드 종류에 따라
+ * 한쪽만 번들에 들어가도록 빌드 시점 상수(isTestBuild)로 나눈다.
+ */
+const BANNER_AD_GROUP_ID: string = isTestBuild
+  ? 'ait-ad-test-banner-id'
+  : (
+      Object.values(
+        import.meta.glob<AdsConfig>('/ads.config.json', { eager: true, import: 'default' }),
+      )[0]?.bannerAdGroupId ?? ''
+    ).trim();
 
 /** 배너 API는 토스 앱 5.241.0 이상에서만 쓸 수 있다. 미만이면 빈 화면이 나올 수 있어 감춘다 */
 function isBannerAvailable(): boolean {
   try {
     return (
+      BANNER_AD_GROUP_ID !== '' &&
       TossAds.initialize.isSupported() &&
       TossAds.attachBanner.isSupported() &&
       isMinVersionSupported({ android: '5.241.0', ios: '5.241.0' })
