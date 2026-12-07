@@ -150,26 +150,3 @@ export function NoticeModal({ onClose }: { onClose: () => void }) {
     </div>
   );
 }
-
-/** 인트로 왼쪽 위에 두는 작은 둥근 공지 버튼(확성기 아이콘) */
-export function NoticeButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button type="button" className="notice-btn" aria-label="공지사항 보기" onClick={onClick}>
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1Z" />
-        <path d="M17 9a4 4 0 0 1 0 6" />
-        <path d="M19.5 6.5a7.5 7.5 0 0 1 0 11" />
-      </svg>
-    </button>
-  );
-}

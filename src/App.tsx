@@ -4,9 +4,10 @@ import { type Profile, loadProfile, saveBest } from './game/profile';
 import { ExitConfirm } from './screens/ExitConfirm';
 import { Game } from './screens/Game';
 import { Intro } from './screens/Intro';
+import { More } from './screens/More';
 import './screens/common.css';
 
-type Screen = 'intro' | 'game';
+type Screen = 'intro' | 'game' | 'more';
 
 function applySafeArea(insets: { top: number; bottom: number }) {
   const root = document.documentElement;
@@ -44,12 +45,12 @@ function App() {
     };
   }, []);
 
-  // 안드로이드 뒤로가기: 게임 중이면 메인화면으로, 메인화면이면 종료 확인
+  // 안드로이드 뒤로가기: 게임·더보기 화면이면 메인화면으로, 메인화면이면 종료 확인
   useEffect(() => {
     try {
       return graniteEvent.addEventListener('backEvent', {
         onEvent: () => {
-          if (screenRef.current === 'game') {
+          if (screenRef.current !== 'intro') {
             setScreen('intro');
           } else {
             setConfirmExit(true);
@@ -76,10 +77,12 @@ function App() {
 
   return (
     <>
-      {screen === 'game' ? (
+      {screen === 'game' && (
         <Game best={profile.best} onGameOver={handleGameOver} onExit={() => setScreen('intro')} />
-      ) : (
-        <Intro best={profile.best} onStart={() => setScreen('game')} />
+      )}
+      {screen === 'more' && <More onBack={() => setScreen('intro')} />}
+      {screen === 'intro' && (
+        <Intro best={profile.best} onStart={() => setScreen('game')} onMore={() => setScreen('more')} />
       )}
       {confirmExit && <ExitConfirm onCancel={() => setConfirmExit(false)} onConfirm={exitApp} />}
     </>

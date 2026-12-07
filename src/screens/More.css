@@ -1,0 +1,141 @@
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  /* 상단 safe area + 투명 네비게이션 바(더보기·닫기 버튼) 자리 */
+  padding-top: calc(var(--safe-top, 0px) + var(--nav-reserve));
+  padding-bottom: var(--safe-bottom, 0px);
+  min-height: calc(100dvh - 48px);
+}
+
+.more-top {
+  display: flex;
+  /* 터치 영역 44px의 아이콘이 화면 왼쪽 여백 안쪽 선에 맞도록 살짝 당긴다 */
+  margin-left: -10px;
+}
+
+.more-back {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-strong);
+  cursor: pointer;
+}
+
+.more-back:active {
+  background: var(--color-bg-canvas);
+}
+
+.more-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* 인트로와 같은 제목 모양: 윗줄 '돌려돌려!'를 '네모네모' 시작점에 맞춘다 */
+.more-title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  color: var(--color-text-strong);
+}
+
+.more-title-sub {
+  font-size: var(--font-size-title);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text-default);
+}
+
+.more-title-main {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.more-version {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  color: var(--color-text-subtle);
+}
+
+.more-menu {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--color-bg-canvas);
+  overflow: hidden;
+}
+
+.more-item {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) 0 var(--space-5);
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  text-align: left;
+  color: var(--color-text-strong);
+  cursor: pointer;
+}
+
+.more-item + .more-item {
+  border-top: 1px solid #f0e2e6;
+}
+
+.more-item svg {
+  flex: none;
+  color: var(--color-text-hint);
+}
+
+.more-item:active {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.more-info {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-body-small);
+}
+
+.more-info-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.more-info-row dt {
+  flex: none;
+  font-weight: 600;
+  color: var(--color-text-default);
+}
+
+.more-info-row dt::after {
+  content: ' :';
+}
+
+.more-info-row dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-subtle);
+  /* 문의 메일 주소를 길게 눌러 복사할 수 있게 한다 */
+  user-select: text;
+  -webkit-user-select: text;
+}

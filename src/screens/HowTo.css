@@ -1,0 +1,31 @@
+.howto-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+.howto-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.howto-section-title {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+.howto-list {
+  margin: 0;
+  padding-left: 1.1em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-body-small);
+  line-height: 1.55;
+  word-break: keep-all;
+  color: var(--color-text-default);
+}

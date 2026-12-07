@@ -22,15 +22,47 @@
   justify-content: center;
 }
 
-/* 공지 버튼: 화면 왼쪽 끝, '돌려돌려!' 줄(20px × 1.2 = 24px)의 세로 가운데에 맞춘다 */
-.intro-notice {
+/* 더보기 버튼: 화면 왼쪽 끝, '돌려돌려!' 줄(20px × 1.2 = 24px)의 세로 가운데에 맞춘다 */
+.intro-more {
   position: absolute;
   left: 0;
   top: calc((var(--font-size-title) * 1.2 - 44px) / 2);
 }
 
+/* 보이는 원은 32px로 작게, 누르는 영역은 44px로 유지한다 */
+.intro-more-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-inverse);
+  cursor: pointer;
+}
+
+.intro-more-btn::before {
+  content: '';
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+}
+
+.intro-more-btn svg {
+  position: relative;
+}
+
+.intro-more-btn:active::before {
+  opacity: 0.8;
+}
+
 /* 제목: 윗줄 '돌려돌려!', 아랫줄 더 큰 '네모네모'. 제목 묶음은 화면 가운데에 두고,
-   '돌려돌려!'는 '네모네모'의 시작점(왼쪽)에 맞춘다. 버전은 '네모네모' 오른쪽 아래에 붙인다 */
+   '돌려돌려!'는 '네모네모'의 시작점(왼쪽)에 맞춘다 */
 .intro-title {
   margin: 0;
   display: flex;
@@ -49,41 +81,14 @@
 }
 
 .intro-title-main {
-  position: relative;
   font-size: 48px;
   font-weight: 700;
   line-height: 1.1;
 }
 
-.intro-version {
-  position: absolute;
-  left: 100%;
-  bottom: 0.4em;
-  margin-left: var(--space-1);
-  font-size: var(--font-size-caption);
-  font-weight: 400;
-  line-height: 1;
-  white-space: nowrap;
-  color: var(--color-text-subtle);
-}
-
-.intro-dev {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-}
-
-.intro-dev-name {
-  margin: 0;
-  font-size: var(--font-size-body-small);
-  font-weight: 600;
-  color: var(--color-text-default);
-}
-
 .intro-rules {
-  /* 내용만큼 높이를 갖되, 시작 버튼과 배너 사이에 다 들어가지 않으면 줄어들어 이 영역만 스크롤한다 */
-  flex: 0 1 auto;
+  /* 시작 버튼 아래부터 화면 하단까지 채운다. 내용이 넘치면 이 영역만 스크롤한다 */
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -92,6 +97,10 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
+  /* 게임 시작 버튼과 조금 더 띄운다(.intro gap 16px + 12px) */
+  margin-top: var(--space-3);
+  /* 아래 safe area(홈 인디케이터)만큼 띄운다 */
+  margin-bottom: var(--safe-bottom, 0px);
   border-radius: 16px;
   background: var(--color-bg-canvas);
 }
@@ -149,18 +158,4 @@
 .intro-start {
   width: 100%;
   max-width: 320px;
-}
-
-/* 맨 아래 배너 광고: #root 좌우·아래 여백(24px)을 넘어 화면 너비 전체를 쓰고,
-   아래 safe area만큼 띄운다. 게임 방법 영역과는 간격을 둬 의도치 않은 클릭을 막는다 */
-.intro-ad {
-  flex: none;
-  margin: auto -24px -24px;
-  padding-bottom: var(--safe-bottom, 0px);
-  background: var(--color-bg);
-}
-
-/* 배너가 없을 때(미지원 환경)는 게임 방법 아래에 safe area 여백을 둔다 */
-.intro > .intro-rules:last-of-type:not(:has(+ .intro-ad)) {
-  margin-bottom: max(10px, var(--safe-bottom, 0px));
 }

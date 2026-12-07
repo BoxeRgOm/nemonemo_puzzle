@@ -181,11 +181,12 @@ export function maxFallCells(board: Board): number {
 }
 
 /**
- * 한 턴의 점수 = n² × m
- * - n: 그 턴에 콤보까지 포함해 터트린 타일 수
- * - m: 그 턴에 타일이 터진 횟수(콤보 수). 처음 터진 것이 1이고, 낙하 뒤 다시 터질 때마다 1씩 늘어난다
+ * 한 번 터질 때(웨이브)의 점수 = 10 × (터진 타일 수)² × k²
+ * - k: 그 턴에서 몇 번째로 터졌는지. 처음 터진 것이 1, 낙하 뒤 다시 터지면 2, 3…
+ * 한 턴의 점수는 웨이브 점수의 합이다: 10 × (m1²×1 + m2²×4 + m3²×9 + …)
  */
-export function scoreFor(tileCount: number, comboCount: number): bigint {
-  const n = BigInt(tileCount);
-  return n * n * BigInt(comboCount);
+export function scoreFor(tileCount: number, waveIndex: number): bigint {
+  const m = BigInt(tileCount);
+  const k = BigInt(waveIndex);
+  return 10n * m * m * k * k;
 }
