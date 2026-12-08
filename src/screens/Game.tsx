@@ -76,7 +76,22 @@ export function Game({ best, onGameOver, onExit }: Props) {
   /** 턴 진행 중에 시간이 다 됐는지 — 턴이 끝나면 게임을 끝낸다 */
   const timeUpRef = useRef(false);
 
-  const boardRef = useRef<HTMLDivElement>(null);
+  const boardRef = useRef<HTMLDivElement | null>(null);
+  /**
+   * iOS에서 타일을 길게 누르면 돋보기(텍스트 선택 루페)가 뜨는 것을 막는다.
+   * React의 touchstart 리스너는 passive라 preventDefault가 안 먹어서 직접 단다.
+   * 보드는 버튼이 없어 클릭 합성이 막혀도 괜찮고, 포인터 이벤트는 그대로 온다.
+   */
+  const attachBoard = useCallback((el: HTMLDivElement | null) => {
+    const prev = boardRef.current as (HTMLDivElement & { __offTouch?: () => void }) | null;
+    prev?.__offTouch?.();
+    boardRef.current = el;
+    if (!el) return;
+    const block = (e: TouchEvent) => e.preventDefault();
+    el.addEventListener('touchstart', block, { passive: false });
+    (el as HTMLDivElement & { __offTouch?: () => void }).__offTouch = () =>
+      el.removeEventListener('touchstart', block);
+  }, []);
   const dragRef = useRef<Drag | null>(null);
   const selectionRef = useRef<Square | null>(null);
   const boardStateRef = useRef<Board | null>(null);
@@ -416,7 +431,7 @@ export function Game({ best, onGameOver, onExit }: Props) {
 
           <div className="game-board-wrap">
             <div
-              ref={boardRef}
+              ref={attachBoard}
               className="game-board"
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}

@@ -21,6 +21,8 @@
   padding-bottom: var(--safe-bottom, 0px);
   user-select: none;
   -webkit-user-select: none;
+  /* iOS 길게 누르기 메뉴·돋보기 방지 */
+  -webkit-touch-callout: none;
 }
 
 /* 일시정지: 타일을 가리고 가운데 '다시하기' 버튼만 보여 준다 */
@@ -171,6 +173,9 @@
   overflow: hidden;
   touch-action: none;
   overscroll-behavior: contain;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .tile {
