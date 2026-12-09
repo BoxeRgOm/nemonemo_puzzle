@@ -1,0 +1,306 @@
+.tutorial {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  /* 게임 화면과 같은 높이: #root의 위아래 여백(24px × 2)을 뺀다 */
+  height: calc(100vh - 48px);
+  /* biome-ignore lint/suspicious/noDuplicateProperties: dvh 미지원 브라우저용 vh 폴백 */
+  height: calc(100dvh - 48px);
+  min-height: 0;
+  /* 상단 safe area + 투명 네비게이션 바(더보기·닫기 버튼) 자리 */
+  padding-top: calc(var(--safe-top, 0px) + var(--nav-reserve));
+  /* #root 아래 여백 24px과 합쳐 하단 버튼이 홈 인디케이터에서 34px 이상 떨어지게 한다 */
+  padding-bottom: max(var(--safe-bottom, 0px), 10px);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 맨 위 줄: 왼쪽 X 버튼, 가운데 '튜토리얼' 제목 */
+.tutorial-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: calc(var(--space-2) * -1);
+}
+
+.tutorial-top .tutorial-close {
+  position: absolute;
+  /* 터치 영역 44px의 아이콘이 화면 왼쪽 여백 안쪽 선에 맞도록 살짝 당긴다 */
+  left: -10px;
+  top: 0;
+}
+
+.tutorial-heading {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+.tutorial-close {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-strong);
+  cursor: pointer;
+}
+
+.tutorial-close:active {
+  background: var(--color-bg-canvas);
+}
+
+.tutorial-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.tutorial-step {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  color: var(--color-text-hint);
+  font-variant-numeric: tabular-nums;
+}
+
+.tutorial-title {
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
+  color: var(--color-text-strong);
+}
+
+.tutorial-desc {
+  margin: 0;
+  /* 설명 길이가 달라도 아래 미리보기가 들썩이지 않게 세 줄 높이를 잡아 둔다 */
+  min-height: calc(1.5em * 3);
+  font-size: var(--font-size-body-small);
+  line-height: 1.5;
+  word-break: keep-all;
+  color: var(--color-text-default);
+}
+
+/* 점수·시간 없이 보드만 남은 자리를 보드가 최대한 채운다 */
+.tutorial-preview {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.tutorial-board {
+  touch-action: auto;
+}
+
+.tutorial-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.tutorial-dots {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.tutorial-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e3cfd6;
+  transition: width 0.2s ease;
+}
+
+.tutorial-dot.is-active {
+  width: 20px;
+  border-radius: 4px;
+  background: var(--brand-primary);
+}
+
+.tutorial-next {
+  width: 100%;
+  max-width: 240px;
+}
+
+/* ---------- 미리보기 보드 연출 ---------- */
+
+/* 선택 영역(3×3) 자리 */
+.tut-area {
+  position: absolute;
+  z-index: 3;
+}
+
+.tut-fill {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* 손가락 위치 표시 */
+.tut-finger {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--color-text-inverse);
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.tut-finger-corner {
+  right: 0;
+  bottom: 0;
+  transform: translate(50%, 50%);
+}
+
+.tut-finger-top-right {
+  right: 0;
+  top: 0;
+  transform: translate(50%, -50%);
+}
+
+/* 2. 드래그 선택: 1×1(빨강) → 2×2 → 3×3(초록)으로 칸에 맞춰 커진다 */
+.tut-drag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border: 3px solid var(--nemo-ok);
+  border-radius: 8px;
+  background: rgba(47, 182, 124, 0.22);
+  animation: tut-drag 2.4s step-end infinite;
+}
+
+@keyframes tut-drag {
+  0% {
+    width: 33.334%;
+    height: 33.334%;
+    border-color: var(--nemo-ng);
+    background: rgba(229, 72, 77, 0.22);
+  }
+  25% {
+    width: 66.667%;
+    height: 66.667%;
+    border-color: var(--nemo-ok);
+    background: rgba(47, 182, 124, 0.22);
+  }
+  50%,
+  100% {
+    width: 100%;
+    height: 100%;
+    border-color: var(--nemo-ok);
+    background: rgba(47, 182, 124, 0.22);
+  }
+}
+
+/* 3. 회전: 선택한 3×3을 가운데를 중심으로 시계 방향 90° 돌린다 */
+.tut-rotate {
+  animation: tut-rotate 2.6s ease-in-out infinite;
+}
+
+@keyframes tut-rotate {
+  0%,
+  20% {
+    transform: rotate(0deg);
+  }
+  60%,
+  100% {
+    transform: rotate(90deg);
+  }
+}
+
+/* 4. 터짐: 같은 색 2×2가 테두리로 강조된 뒤 작아지며 사라진다 */
+.tut-pop .tile-face {
+  animation: tut-pop 2.2s ease-in infinite;
+}
+
+@keyframes tut-pop {
+  0%,
+  35% {
+    transform: scale(1);
+    opacity: 1;
+    box-shadow: 0 0 0 3px var(--nemo-ok);
+  }
+  60%,
+  100% {
+    transform: scale(0.2);
+    opacity: 0;
+    box-shadow: 0 0 0 3px var(--nemo-ok);
+  }
+}
+
+.tut-points {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  color: var(--color-text-inverse);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  animation: tut-points 2.2s ease-out infinite;
+}
+
+@keyframes tut-points {
+  0%,
+  40% {
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -150%);
+  }
+}
+
+/* 5. 새 타일: 위 타일이 두 칸 떨어지고, 새 타일이 보드 위에서 내려온다 */
+.tut-fall {
+  animation: tut-fall 2.2s ease-in infinite;
+}
+
+@keyframes tut-fall {
+  0%,
+  15% {
+    transform: translateY(calc(var(--from) * -100%));
+  }
+  45%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.tut-new .tile-face {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+
+/* 움직임 줄이기 설정이면 연출 없이 끝난 모습만 보여 준다 */
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-board *,
+  .tutorial-board *::before {
+    animation: none !important;
+  }
+
+  .tut-rotate {
+    transform: rotate(90deg);
+  }
+
+  .tut-points {
+    opacity: 1;
+  }
+}

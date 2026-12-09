@@ -1,3 +1,4 @@
+import { IntroDemo } from './IntroDemo';
 import './Intro.css';
 
 type Props = {
@@ -5,13 +6,6 @@ type Props = {
   onStart: () => void;
   onMore: () => void;
 };
-
-const RULES = [
-  '타일을 드래그해 2×2부터 6×6까지 정사각형으로 선택해요.',
-  '선택한 영역을 드래그하면 가운데를 중심으로 돌아가요.',
-  '손을 떼었을 때 같은 색 타일이 정사각형을 이루면 사라져요.',
-  '타일을 많이 터트릴수록, 콤보가 많을수록 점수가 많이 올라가요.',
-];
 
 export function Intro({ best, onStart, onMore }: Props) {
   return (
@@ -35,15 +29,8 @@ export function Intro({ best, onStart, onMore }: Props) {
         </button>
       </div>
 
-      <section className="intro-rules" aria-labelledby="intro-rules-title">
-        <h2 id="intro-rules-title" className="intro-rules-title">
-          게임 방법
-        </h2>
-        <ol className="intro-rules-list">
-          {RULES.map((rule) => (
-            <li key={rule}>{rule}</li>
-          ))}
-        </ol>
+      <section className="intro-rules" aria-label="게임 방법">
+        <IntroDemo />
       </section>
     </main>
   );

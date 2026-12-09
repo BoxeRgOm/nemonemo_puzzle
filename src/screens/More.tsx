@@ -10,8 +10,8 @@ const CONTACT_EMAIL = 'artipact@gmail.com';
 
 type Modal = 'none' | 'notice' | 'howto';
 
-/** 인트로의 더보기 버튼으로 들어오는 화면: 게임 이름·버전, 공지사항, 게임 방법, 만든이·문의처 */
-export function More({ onBack }: { onBack: () => void }) {
+/** 인트로의 더보기 버튼으로 들어오는 화면: 게임 이름·버전, 공지사항, 게임 방법, 튜토리얼, 만든이·문의처 */
+export function More({ onBack, onTutorial }: { onBack: () => void; onTutorial: () => void }) {
   const [modal, setModal] = useState<Modal>('none');
   const close = () => setModal('none');
 
@@ -38,6 +38,10 @@ export function More({ onBack }: { onBack: () => void }) {
         </button>
         <button type="button" className="more-item" onClick={() => setModal('howto')}>
           <span>게임 방법</span>
+          <ChevronRight size={20} />
+        </button>
+        <button type="button" className="more-item" onClick={onTutorial}>
+          <span>튜토리얼</span>
           <ChevronRight size={20} />
         </button>
       </nav>

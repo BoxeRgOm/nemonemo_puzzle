@@ -1,4 +1,7 @@
-.game {
+/* 타일·보드 색은 튜토리얼 미리보기 보드와 인트로 미니 보드도 같이 쓴다 */
+.game,
+.tutorial,
+.intro-demo {
   --nemo-ok: #2fb67c;
   --nemo-ng: #e5484d;
   --tile-peach: #ffdad1;
@@ -6,7 +9,9 @@
   --tile-mauve: #cab3c1;
   --tile-slate: #6e7b8f;
   --board-bg: #2a2f3a;
+}
 
+.game {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -168,7 +173,8 @@
   position: relative;
   width: min(100cqw, 60cqh);
   aspect-ratio: 6 / 10;
-  border-radius: 12px;
+  /* 타일 모서리(6px) + 타일 여백(2px)과 맞춰 바깥 곡선이 타일 곡선과 나란히 가게 한다 */
+  border-radius: 8px;
   background: var(--board-bg);
   overflow: hidden;
   touch-action: none;

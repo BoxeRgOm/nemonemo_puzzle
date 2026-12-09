@@ -2,13 +2,17 @@ import { NavigationBar, SafeArea, closeView, graniteEvent } from '@apps-in-toss/
 import { useEffect, useRef, useState } from 'react';
 import { isLeaderboardSupported, openLeaderboard } from './game/leaderboard';
 import { type Profile, loadProfile, saveBest } from './game/profile';
+import { hasSeenTutorial, markTutorialSeen } from './game/tutorial';
 import { ExitConfirm } from './screens/ExitConfirm';
 import { Game } from './screens/Game';
 import { Intro } from './screens/Intro';
 import { More } from './screens/More';
+import { Tutorial } from './screens/Tutorial';
 import './screens/common.css';
 
-type Screen = 'intro' | 'game' | 'more';
+type Screen = 'intro' | 'game' | 'more' | 'tutorial';
+/** 튜토리얼을 닫으면 돌아갈 화면 */
+type TutorialFrom = 'intro' | 'more';
 
 function applySafeArea(insets: { top: number; bottom: number }) {
   const root = document.documentElement;
@@ -21,6 +25,7 @@ function App() {
   const [profile, setProfile] = useState<Profile>({ userKey: 'local', best: 0n });
   const [confirmExit, setConfirmExit] = useState(false);
   const screenRef = useRef<Screen>('intro');
+  const tutorialFromRef = useRef<TutorialFrom>('intro');
 
   useEffect(() => {
     screenRef.current = screen;
@@ -40,6 +45,17 @@ function App() {
     let alive = true;
     loadProfile().then((p) => {
       if (alive) setProfile(p);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // 처음 접속한 사람에게는 튜토리얼을 먼저 보여 준다(그사이 다른 화면으로 넘어갔으면 띄우지 않는다)
+  useEffect(() => {
+    let alive = true;
+    hasSeenTutorial().then((seen) => {
+      if (alive && !seen && screenRef.current === 'intro') openTutorial('intro');
     });
     return () => {
       alive = false;
@@ -74,7 +90,9 @@ function App() {
     try {
       return graniteEvent.addEventListener('backEvent', {
         onEvent: () => {
-          if (screenRef.current !== 'intro') {
+          if (screenRef.current === 'tutorial') {
+            closeTutorial();
+          } else if (screenRef.current !== 'intro') {
             setScreen('intro');
           } else {
             setConfirmExit(true);
@@ -94,6 +112,19 @@ function App() {
     void saveBest(next.userKey, score);
   };
 
+  function openTutorial(from: TutorialFrom) {
+    tutorialFromRef.current = from;
+    screenRef.current = 'tutorial';
+    setScreen('tutorial');
+  }
+
+  // X·닫기·뒤로가기 어느 쪽으로 닫아도 본 것으로 기록하고, 들어온 화면으로 돌아간다
+  function closeTutorial() {
+    void markTutorialSeen();
+    screenRef.current = tutorialFromRef.current;
+    setScreen(tutorialFromRef.current);
+  }
+
   const exitApp = () => {
     setConfirmExit(false);
     closeView().catch(() => {});
@@ -104,7 +135,10 @@ function App() {
       {screen === 'game' && (
         <Game best={profile.best} onGameOver={handleGameOver} onExit={() => setScreen('intro')} />
       )}
-      {screen === 'more' && <More onBack={() => setScreen('intro')} />}
+      {screen === 'more' && (
+        <More onBack={() => setScreen('intro')} onTutorial={() => openTutorial('more')} />
+      )}
+      {screen === 'tutorial' && <Tutorial onClose={closeTutorial} />}
       {screen === 'intro' && (
         <Intro best={profile.best} onStart={() => setScreen('game')} onMore={() => setScreen('more')} />
       )}

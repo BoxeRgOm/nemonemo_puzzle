@@ -1,0 +1,157 @@
+/* 인트로 '게임 방법'의 5×8 미니 보드. 남은 자리를 다 쓰도록 컨테이너 크기에 맞춰 키운다 */
+.intro-demo {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.intro-demo-board {
+  position: relative;
+  width: min(100cqw, 62.5cqh);
+  aspect-ratio: 5 / 8;
+  flex-shrink: 0;
+  /* 타일 모서리(6px) + 타일 여백(2px)과 맞춘다 */
+  border-radius: 8px;
+  background: var(--board-bg);
+  overflow: hidden;
+}
+
+/* 게임 보드는 6×10이라 칸 크기를 5×8에 맞춰 다시 정한다 */
+.intro-demo .demo-tile {
+  width: 20%;
+  height: 12.5%;
+  transition: none;
+}
+
+.demo-area {
+  position: absolute;
+  z-index: 3;
+}
+
+/* 1. 드래그 선택: 1×1(빨강) → 2×2(초록) */
+.demo-drag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border: 3px solid var(--nemo-ok);
+  border-radius: 8px;
+  background: rgba(47, 182, 124, 0.22);
+  animation: demo-drag 1.08s step-end forwards;
+}
+
+@keyframes demo-drag {
+  0% {
+    width: 50%;
+    height: 50%;
+    border-color: var(--nemo-ng);
+    background: rgba(229, 72, 77, 0.22);
+  }
+  45%,
+  100% {
+    width: 100%;
+    height: 100%;
+    border-color: var(--nemo-ok);
+    background: rgba(47, 182, 124, 0.22);
+  }
+}
+
+.demo-finger {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--color-text-inverse);
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transform: translate(50%, 50%);
+}
+
+/* 2. 회전: 고른 2×2를 가운데 중심으로 시계 방향 90° */
+.demo-selection {
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--nemo-ok);
+  border-radius: 8px;
+}
+
+.demo-rotate {
+  animation: demo-rotate 0.58s ease-in-out 0.12s both;
+}
+
+@keyframes demo-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(90deg);
+  }
+}
+
+/* 3. 터짐: 같은 색 2×2가 강조된 뒤 작아지며 사라진다 */
+.demo-pop .tile-face {
+  animation: demo-pop 0.62s ease-in forwards;
+}
+
+@keyframes demo-pop {
+  0%,
+  45% {
+    transform: scale(1);
+    opacity: 1;
+    box-shadow: 0 0 0 3px var(--nemo-ok);
+  }
+  100% {
+    transform: scale(0.2);
+    opacity: 0;
+    box-shadow: 0 0 0 3px var(--nemo-ok);
+  }
+}
+
+.demo-points {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  color: var(--color-text-inverse);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  animation: demo-points 0.83s ease-out forwards;
+}
+
+@keyframes demo-points {
+  0%,
+  40% {
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -140%);
+  }
+}
+
+/* 4. 새 타일: 위 타일이 두 칸 떨어지고, 새 타일이 보드 위에서 내려온다 */
+.demo-fall {
+  animation: demo-fall 0.38s ease-in both;
+}
+
+@keyframes demo-fall {
+  from {
+    transform: translateY(calc(var(--from) * -100%));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
