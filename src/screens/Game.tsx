@@ -12,6 +12,7 @@ import {
   WHOLE_BOARD,
   collapseAndRefill,
   createBoard,
+  findHint,
   findMatches,
   inSquare,
   maxFallCells,
@@ -38,6 +39,8 @@ const CELL_FALL_MS = 70;
 const INITIAL_CELL_FALL_MS = CELL_FALL_MS / 2;
 /** 낙하가 끝난 뒤 다음 연쇄 판정까지 잠깐 쉬는 시간 */
 const SETTLE_MS = 60;
+/** 이 시간 동안 아무 조작이 없으면 터트릴 수 있는 영역을 힌트로 보여 준다 */
+const HINT_IDLE_MS = 3000;
 
 type Drag =
   | { mode: 'select'; r0: number; c0: number; pointerId: number }
@@ -72,6 +75,10 @@ export function Game({ best, onGameOver, onExit }: Props) {
   const [score, setScore] = useState<bigint>(0n);
   const [remaining, setRemaining] = useState(TIME_LIMIT_SEC);
   const [paused, setPaused] = useState(false);
+  /** 힌트 영역과 그 힌트를 계산한 보드. 보드가 바뀌면 그 힌트는 더 이상 보이지 않는다 */
+  const [hint, setHint] = useState<{ square: Square; board: Board } | null>(null);
+  /** 누르거나 손을 뗄 때마다 늘려서 힌트 대기 시간을 처음부터 다시 잰다 */
+  const [activity, setActivity] = useState(0);
   const pausedRef = useRef(false);
   /** 턴 진행 중에 시간이 다 됐는지 — 턴이 끝나면 게임을 끝낸다 */
   const timeUpRef = useRef(false);
@@ -200,6 +207,17 @@ export function Game({ best, onGameOver, onExit }: Props) {
     return () => window.clearInterval(id);
   }, [phase]);
 
+  // 3초 동안 조작이 없으면 한 번 돌려서 터트릴 수 있는 영역을 찾아 보여 준다(없으면 보여 주지 않는다)
+  useEffect(() => {
+    if (phase !== 'playing' || paused || !board) return;
+    const id = window.setTimeout(() => {
+      if (busyRef.current || dragRef.current || pausedRef.current) return;
+      const square = findHint(board);
+      if (square) setHint({ square, board });
+    }, HINT_IDLE_MS);
+    return () => window.clearTimeout(id);
+  }, [phase, paused, board, score, activity]);
+
   const restart = () => {
     for (const id of timersRef.current) window.clearTimeout(id);
     timersRef.current = [];
@@ -304,6 +322,8 @@ export function Game({ best, onGameOver, onExit }: Props) {
     const hit = cellAt(e.clientX, e.clientY);
     if (!hit || !hit.inside) return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    setHint(null);
+    setActivity((n) => n + 1);
 
     const sel = selectionRef.current;
     if (sel && inSquare(sel, hit.r, hit.c)) {
@@ -351,6 +371,7 @@ export function Game({ best, onGameOver, onExit }: Props) {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
     dragRef.current = null;
+    setActivity((n) => n + 1);
     if (drag.mode === 'select') {
       // 손을 뗀 위치까지 다시 계산한다(마지막 move 이벤트를 놓쳐도 맞게)
       const hit = cellAt(e.clientX, e.clientY);
@@ -466,6 +487,27 @@ export function Game({ best, onGameOver, onExit }: Props) {
                   </div>
                 );
               })}
+
+              {hint && hint.board === board && !dragRect && (
+                <div
+                  className="game-hint-area"
+                  aria-hidden="true"
+                  style={
+                    {
+                      left: `${(hint.square.left * 100) / COLS}%`,
+                      top: `${(hint.square.top * 100) / ROWS}%`,
+                      width: `${(hint.square.size * 100) / COLS}%`,
+                      height: `${(hint.square.size * 100) / ROWS}%`,
+                      '--hint-size': hint.square.size,
+                    } as CSSProperties
+                  }
+                >
+                  {/* 왼쪽 위 한 칸에서 오른쪽 아래까지 한 칸씩 드래그하듯 커지기를 반복한다 */}
+                  <div className="game-hint">
+                    <span className="game-hint-finger" />
+                  </div>
+                </div>
+              )}
 
               {dragRect && (
                 <div

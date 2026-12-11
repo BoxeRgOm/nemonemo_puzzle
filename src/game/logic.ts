@@ -117,13 +117,10 @@ function toRegion(area: Square | Region): Region {
     : area;
 }
 
-/**
- * 주어진 영역과 한 칸이라도 겹치는, 같은 색으로 채워진 정사각형(2×2 이상)을 모두 찾아
- * 그 타일 id 집합을 돌려준다. 연쇄 판정은 WHOLE_BOARD를 넘긴다.
- */
-export function findMatches(board: Board, area: Square | Region): Set<number> {
+/** 주어진 영역과 한 칸이라도 겹치는, 같은 색으로 채워진 정사각형(2×2 이상)을 모두 찾는다 */
+function findMatchSquares(board: Board, area: Square | Region): Square[] {
   const region = toRegion(area);
-  const matched = new Set<number>();
+  const squares: Square[] = [];
   for (let size = MIN_SQUARE; size <= MAX_SQUARE; size++) {
     for (let top = 0; top + size <= ROWS; top++) {
       for (let left = 0; left + size <= COLS; left++) {
@@ -143,14 +140,60 @@ export function findMatches(board: Board, area: Square | Region): Set<number> {
             }
           }
         }
-        if (!same) continue;
-        for (let r = top; r < top + size; r++) {
-          for (let c = left; c < left + size; c++) matched.add(board[r][c].id);
-        }
+        if (same) squares.push({ top, left, size });
       }
     }
   }
+  return squares;
+}
+
+/**
+ * 주어진 영역과 한 칸이라도 겹치는, 같은 색으로 채워진 정사각형(2×2 이상)의 타일 id 집합.
+ * 연쇄 판정은 WHOLE_BOARD를 넘긴다.
+ */
+export function findMatches(board: Board, area: Square | Region): Set<number> {
+  const matched = new Set<number>();
+  for (const sq of findMatchSquares(board, area)) {
+    for (let r = sq.top; r < sq.top + sq.size; r++) {
+      for (let c = sq.left; c < sq.left + sq.size; c++) matched.add(board[r][c].id);
+    }
+  }
   return matched;
+}
+
+/**
+ * 힌트: 한 번 돌려서 바로 터트릴 수 있는 선택 영역을 고른다. 없으면 null.
+ * - 돌렸을 때 생기는 같은 색 정사각형이 가장 많은 영역을 고른다
+ * - 개수가 같으면 더 작은 영역을 고른다
+ * - 크기까지 같으면(예: 2×2를 돌려 2×2 하나씩) 가장 아래, 그다음 가장 오른쪽에 있는 영역을 고른다
+ */
+export function findHint(board: Board): Square | null {
+  let best: { sq: Square; count: number } | null = null;
+  for (let size = MIN_SQUARE; size <= MAX_SQUARE; size++) {
+    for (let top = 0; top + size <= ROWS; top++) {
+      for (let left = 0; left + size <= COLS; left++) {
+        const sq = { top, left, size };
+        let count = 0;
+        for (let turns = 1; turns <= 3; turns++) {
+          count = Math.max(count, findMatchSquares(rotateSquare(board, sq, turns), sq).length);
+        }
+        if (count === 0) continue;
+        if (!best || isBetterHint(sq, count, best.sq, best.count)) best = { sq, count };
+      }
+    }
+  }
+  return best?.sq ?? null;
+}
+
+function isBetterHint(a: Square, aCount: number, b: Square, bCount: number) {
+  if (aCount !== bCount) return aCount > bCount;
+  if (a.size !== b.size) return a.size < b.size;
+  const aBottom = a.top + a.size;
+  const bBottom = b.top + b.size;
+  if (aBottom !== bBottom) return aBottom > bBottom;
+  const aRight = a.left + a.size;
+  const bRight = b.left + b.size;
+  return aRight > bRight;
 }
 
 /** 지운 타일 자리를 위쪽 타일이 채우고, 맨 위 빈칸에는 새 타일을 만든다 */

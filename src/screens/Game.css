@@ -276,3 +276,55 @@
   border-color: var(--nemo-ng);
   background: rgba(229, 72, 77, 0.22);
 }
+
+/* 힌트: 한 번 돌려서 터트릴 수 있는 영역. 왼쪽 위 한 칸에서 오른쪽 아래까지 드래그하듯 커지는 회색 사각형 */
+.game-hint-area {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.game-hint {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border: 3px solid rgba(230, 232, 236, 0.9);
+  border-radius: 8px;
+  background: rgba(160, 166, 176, 0.35);
+  /* 칸 수(--hint-size)만큼 한 칸씩 커진 뒤 잠깐 머물렀다가 처음부터 다시 */
+  animation: game-hint-drag 1.8s steps(var(--hint-size), jump-none) infinite;
+}
+
+@keyframes game-hint-drag {
+  0% {
+    width: calc(100% / var(--hint-size));
+    height: calc(100% / var(--hint-size));
+  }
+  55%,
+  100% {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.game-hint-finger {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--color-text-inverse);
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transform: translate(50%, 50%);
+}
+
+/* 움직임 줄이기 설정이면 다 커진 모습만 보여 준다 */
+@media (prefers-reduced-motion: reduce) {
+  .game-hint {
+    animation: none;
+  }
+}
