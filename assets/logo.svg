@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <rect width="600" height="600" fill="#2a2f3a"/>
+  <g id="c" transform="translate(24.88 24.88) scale(1.0591)">
+    <!-- 3x3, 칸 160, 타일 여백 8 -->
+    <rect x="8" y="8" width="144" height="144" rx="24" fill="#cab3c1"/>
+    <rect x="168" y="8" width="144" height="144" rx="24" fill="#fffdda"/>
+    <rect x="328" y="8" width="144" height="144" rx="24" fill="#6e7b8f" stroke="rgba(255,255,255,0.18)" stroke-width="3"/>
+    <rect x="8" y="168" width="144" height="144" rx="24" fill="#fffdda"/>
+    <rect x="8" y="328" width="144" height="144" rx="24" fill="#6e7b8f" stroke="rgba(255,255,255,0.18)" stroke-width="3"/>
+    <!-- 오른쪽 아래 2×2: 돌아가는 중인 선택 영역 -->
+    <g transform="rotate(14 320 320)">
+      <rect x="168" y="168" width="144" height="144" rx="24" fill="#ffdad1"/>
+      <rect x="328" y="168" width="144" height="144" rx="24" fill="#ffdad1"/>
+      <rect x="168" y="328" width="144" height="144" rx="24" fill="#ffdad1"/>
+      <rect x="328" y="328" width="144" height="144" rx="24" fill="#ffdad1"/>
+      <rect x="162" y="162" width="316" height="316" rx="30" fill="none" stroke="#2fb67c" stroke-width="12"/>
+    </g>
+  </g>
+</svg>
